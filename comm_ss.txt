@@ -1,0 +1,313 @@
+
+23/01/25
+Admin(tokens revoke) & BaseClass Table & Errors
+1. Created AdminPageComponent in order to manage refresh tokens and delete them if it is requested. 
+  -Created AdminDataService to hadnle api calls
+  -New universal table component has been used for UI purposes
+  -Respoinsive design form mobile is implemented
+2. RegisterComponent:
+  -Added Form UI feature - User is able to go to the next field by pressing enter key or forward arrow button on mobile keyboard. Mostly it was 
+  introduced to simplify input process via mobile device. (form keyup.enter preventdefault + viewchild (template elements) + focus method)
+  - refactored reSendEmailConfirmation in order to correctly handle mail sending errors reSendEmailConfirmation (incl service unavailbility)
+3. ATableComponent - create universal table component with flexbile settings
+  - component accepts Inputs: readOnly, tableName, data, columnsWithHeaders, actionsForTable, reloadServiceToken.
+  - Thus it could be customize to display any table with list of available actions (such as edit, create, delete and etc)
+  - component accepts token for service which will be used for reloading data purposes and etc
+  - component extended by custom filtering option, actions, reloading, saving data to excel, context menu and action icon buttons
+  - component exposes events on actions (edit, delete,create etc) and reload so the parent could executed status messaging
+4. HttpErrorsHandlerInterceptor has been refactored: default error has been fixed and for 401 error code has been added execution of logout function 
+5. introduced ConfirmBsComponent (bottom sheet component) to handle confirmation dialogs (like before deleting item)
+6. Functions logOutUser and loginUser have been refactored to correctly handle errors and moved to the AuthService
+7. Changed storage type for authenticated user data from session storage to IndexDB and userDataSubject has been moved to AuthService
+8. Styles refactored: EmailConfirmComponent,PasswordRestoreComponent
+24/01/25 
+1 Fixed and refactored enter navigation in RegisterComponent
+
+26/01/25
+1. Extending enter navigation to the next field scheme to the rest of UI
+
+27/01/25
+1. Refactored mail service functions in order to send message draft code to the auth server. Thus the server will use appropriate draft to generate required message 
+and send it 
+As of now there are two drafts. One is for email confirmation and the other is for password 
+
+28/01/25
+Error handlers refactored
+1. Added error handlers and user proper notification for cases of MongoDB and MailService failures
+
+29/01/25
+Admin features: user list, delete
+1. Added new AdminUsersListComponent to allow admin role to manage users and delete an user
+2. Refactored universal ATableComponent and AdminDataService in order to correctly execute reload function for different components 
+which use different functions from one service
+3. AdminDataService has been extendedad by functions to get full users list and delete specified user. Reload function has been refactored
+4. ATableComponent refactored notification of delete action result. If nothing has been deleted an user will be properly notified
+
+03/02/25
+Resource  app added
+QuotesTableComponent is changed to execute redirection to the external app,
+which architecture to use the current service as Authorization Server
+
+14/02/25
+Seamless JWT refresh & table mobile layout
+1. Implemented seamless process of refreshing user JWT token using http interceptor which handles http errors
+  - Server verifies user's token and if it is expired return 511 code errors
+  - Based on that error type a message is sent in refreshing subject/pipe. Pipe is implemented using exhaustMap map pattern avoiding simultaneous requests
+  - refreshing pipe via additional subject notify waiting interceptors that refreshing is completed
+  - and then original request is sent to the interceptor once more in order to provide necessary data to UI
+  - implemented new error code map allowing to use name constants and provide more options
+2. Implemented JwtHandlerService in order to process JWT refreshing requests
+3. (ATableComponent) Created new mobile layout for admin page by modifing styling of base table component. Each row reprents as one column with more icon to additional actions
+  New layout/UI made it a lot easier to analyze and manipulate data
+4. Refactored error codes map by implementing map with named constant keys and making code base easier to read
+
+18/02/2025
+UserProfile Form 
+1. Created user profile editing form for Admin role - FormAdminUserComponent. Introduced responsive design with focus on mobile version. 
+  The form component emits action which are recived by parent table in order to manage dialog and provide notifications
+  Additional validations have to been added
+2. Global styles has been expanded with cancel button and dialog styling blocks
+3. AdminUsersListComponent: Handlers for initiated and executed actions have been introduced
+4. AdminDataService: Update user profile method has been added
+
+
+Update to agular 20
+06/07/26
+AuthServer - Front - SS18
+1. Backend env has been moved to json config file. So it can be updated without recompiling the app 
+2. Create service for loading json config and hooked it in app initializer
+3. Code base has been updated according with new config pattern
+
+07/07/26
+1. tsconfig optimization and strict initialization rules applied
+2. implementing strict property initialization policy
+3. UI updated. Added menu base panel to navigate to the main features. Design slightly updated
+4. refactor builing scripts + config update
+
+08/07/26
+AuthServer-Front
+1. Base url routing based: register ot app list based on logging status. Refactor
+2. Postbuild script - local paths have been updated
+
+AuthServer-Front 2
+1. Postbuild script local paths are fixed
+2. AuthService has been refactored in order to encapsulate userDataSubject by setting it as private.
+User data, its stream and changing it have become available by method and getter.
+3. Created guard function to protect admin and app routes. guard function verifies user role to provide access
+
+
+19/07/26
+1 Storage service fixed and refactored. 
+  Strict class typing via interface implemention. 
+  Correct error handling and passing errors down pipe 
+  Fixed - verification of operation success
+
+20/07/26
+App list fixed and refactored
+Changed component naming, folders, routes and deleted unnecessary backend request
+
+26/08/26
+feat(styles): global styles update. new design system applied. mixins added
+fix(styles): styles fixed for mobile layout.
+fix(app init): app list component is a root component. component redirect to login when there is no user data in indexDB.
+TODO: verify token via backend before landing user on the app list
+feat(login button): login button is enabled by default to make it available on autocompleting by browser. 
+validations are applied after first submit by user and then button disabled/enabled state depends on the form valid prop  
+
+31/08/26
+refactor(password restore):
+  * subscription.add anti-pattern replaced with takeUntilDestroyed operator
+  * the typing has been added to the form
+  * added support for url query params
+  * template updated according with form typing
+test(removed unused tests) 
+
+refactor(auth): migrate to functional interceptors and fix token refresh stream crash
+
+- Refactored legacy class-based HttpInterceptors to Angular 20 functional APIs.
+- Separated concerns into two interceptors based on SOLID principles: `withCredentialsInterceptor` for cross-origin transport and `httpErrorsHandlerInterceptor` for global error mapping.
+- Fixed `JwtHandlerService` refresh stream by encapsulation of `catchError` inside the `exhaustMap` scope, preventing the outer `refreshTokenSub` subscription from breaking on API failures.
+- Streamlined queueing logic to pass atomic success/error signals to concurrent waiting requests, resolving admin revocation freeze bugs in a cookie-driven architecture.
+
+fix(auth): refactor email confirmation flow and fix validation logic
+
+- Replace subscription.add anti-pattern with takeUntilDestroyed and explicitly passing `DestroyRef` inside `ngOnInit` to prevent runtime context crash.
+- Enhanced route safety by falling back to `queryParamMap` if snapshot path parameters are missing.
+- Enforced guard clause for id and token before requesting backend.
+
+refactor(user): remove redundant Service suffix from UserMongoServiceService
+
+test(removed unused tests) 
+
+refactor: modernize component architecture with Angular modern functional APIs
+
+- Replaced legacy `this.subscriptions.add` pattern with declarative `takeUntilDestroyed` and explicit `DestroyRef` injection.
+- Migrated decorator-based `@Input()` and `@Output()` properties to modern signal-based `input()` and `output()` functions.
+- Converted class-level `@ViewChild` decorators to functional `viewChild()` queries.
+- Transitioned component lifecycle from constructor-based dependency injection to functional `inject()` API tokens.
+- Eliminated `ngAfterViewInit` lifecycle hooks by refactoring input-driven stream subscriptions into declarative constructor `effect()` blocks with explicit `onCleanup` registration.
+
+
+refactor: reorganize codebase into Feature-driven Vertical Slices
+
+- Migrated auth views (`PasswordRestore`, `EmailConfirm`,'`Login/SignUp`) into standalone feature directories inside `features/auth`.
+- Migrated admin dashboard into standalone feature directory inside `features/admin-dashboard` with its components.
+- Segregated structural boundaries by isolating infrastructure tokens and functional interceptors within the global `core/` layer.
+- Relocated reusable dumb UI artifacts (e.g., custom data tables) into the application-wide `shared/` components directory.
+
+
+refactor(core): abstract shared user mutations to `UserCoreApiService`
+
+- Extracted the `updateUser` HTTP endpoint from `AuthApiService` into a global `UserCoreApiService` inside the `core/` boundary.
+- Eliminated illegal cross-slice dependencies between `admin-dashboard` and `auth` domains.
+- Refactored `AdminService` and `AuthService` to leverage the centralized core infrastructure for identity persistence.
+- Relocated shared entity interfaces (`IUser`, `IConfirmMail`, `IJWTInfoToken`) from `features/auth` to `core/models/user.model.ts`.
+- Updated all domain boundaries, components, and api services to reference the absolute single source of truth for types.
+- Eliminated cross-slice type references between administrative dashboard and authentication layouts.
+
+
+refactor(auth): unify interceptor error handling into a single observable chain
+
+- Removed anti-pattern manual `.subscribe()` invocation from `showError` method to eliminate potential memory leaks.
+- Refactored `showError` and `handleErrorCode` to return unified `Observable<never>` streams.
+- Chained UI toast interactions (`openSnackObserve`), router navigation side-effects, and terminal `throwError` sequences using RxJS `switchMap`.
+
+refactor(auth): isolate token refresh errors to secure outer subscription lifecycle
+
+- Moved `catchError` strictly inside the inner observable pipeline of `refreshToken()`.
+- Prevented the outer `refreshTokenSub` stream from terminating on HTTP failures by transforming exceptions into atomic data emissions (`of(err)`).
+- Enforced strict contract compliance by transmitting real execution states (`boolean | HttpErrorResponse`) down to the orchestrating interceptor.
+- Eliminated infinite loop risks and request-freezing race conditions during administrative session revocations.
+
+
+27/11/26
+fix(rest-api-url): fixing url getter in services
+  * switch to the correct getter usage instead of cached const
+refactor(features): pages & data-access
+  * services moved to data-access
+  * auth feature: sub-features moved to the pages
+refactor(layout):moved to the separate component in core
+  * layout has been moved from app component to the separate folder/component inside core folder
+refactor(routes):routes has been updated according to a new layout component
+  * routes has been updated according to a new layout component
+  * routes has been restructured to separate role based routes/features
+refactor(core-auth):auth service segregated
+  * auth service splitted in user core service and auth feature service. 
+  * user core service encapsulates login and logout methods and user authentication state which depends on them
+fix(router - guards): fixed role based router guards
+
+28/11/26
+refactor(userData state mngt): state mngt migrated to ngrx
+  * add ngrx core actions: retrieving user data from index DB on app initialization => success or failure
+  * add relevant feature with reducer and effects to handle new actions
+
+refactor rolGuard & app initializer & app config
+refactor(roleGuard): roleGuard userData state mngt migrated to ngrx
+refactor(app initializer): app initializer refactored to combine loading runtime config and read userData from indexDB using ngrx store
+refactor(app config): app config implemented ngrx and indexDB migrated to functional api
+
+refactor(layout): userData state mngt migrated to ngrx
+
+refactor(interfaces - auth data):
+  * interfaces have been correctly segregated between features and the core
+  * user related interfaces were renamed 
+  * interface references have been updated
+
+30/11/26
+refactor(login): migrated login feature to ngrx.
+  * add relevant action, effects and reducer
+  * remove from userCoreService login method since it was replaced by login effect
+  * login success effect updated indexDB storage wiht user data
+  * register component template migrated to reading ngrx prop isLoading to track form state
+fix(routes guards): fix routing and info message taking into account if the user logged in or not
+
+styles(snack): fix snacks styles
+
+refactor(errors handling): centralizing error handling based on backend refactored approach
+  * backend is responsible to provide front with full error info
+  * error directories are being synced between back and front 
+  * full error handle logic and ui notifications are being transferred to error handler interceptor
+
+03/12/26
+fix(amdin data service): fixed error handling by adding catchError to the relevant methods
+refactor(user core service): removed since all logic moved to ngrx effects
+refactor(auth model): removed legacy interfaces and types
+refactor(admin routes): guard has been removed since the feature is guarded via top route
+
+refactor(router name and index key): refactored them to enums and named constants
+fix(user model): removed tokens from the user model. they are stored only on backend
+refactor(error-model): changed according to the backend refactoring
+
+fix(snack service): 
+  * fix - the snack emits event down the pipe when its duration expires and doesn't block global error handling pipe 
+
+refactor(logout): to ngrx
+  * logout state mngt and functionality migrated to ngrx pattern
+  * routes names and indexDB key refactored to enums and named consts
+  * login reducer fix - error is reset to null
+
+refactor(auth api and facade services)
+  * refactored in order to remove valnerability of managing actions tokens on frontend. 
+  * as of now backend manages and stores the actions tokens
+  * updated interfaces according to the new api contracts
+
+refactor(layout): logout and loading state
+  * refactored according to logout feature migrating to ngrx pattern
+  * disabling ui based on isLoading ngrx state selector
+
+refactor(register form): separation of email resend
+  * register component decomposition. email confirmation resend feature has been segregated to a separate component
+
+07/12/26
+style(snack bar):leading white spaces fix
+
+refactor(snack messages): effects snack messages text moved to the separate object
+
+refactor(email confirm feat): ngrx
+refactor(email confirm feat): refactored to ngrx state management. template and styles are updated accordingly
+
+refactor(email resend): state is based around ngrx feature error property. error is affected by login effect and signup effect as well.
+error existance inside state for this feature is main trigger to allow user to resend conf email
+
+refactor(password restore feat): ngrx
+  * password restore feature has been migrated to ngrx state management. 
+  * async validation. every action dispatched from the component awaits async validations complete and dispatch action only if as the result the form is valid. additional stream introduced to prevent cases when blur event is triggered only after submit click and async validation hasn't been completed
+  * fix(route params)  - url params retrieving fixed
+
+refactor(auth api service): interfaces
+  * interfaces have been updated according to the api contracts
+
+refactor(register component): sign up feature
+  * sign up feature migrated to ngrx state management
+  * general register component refactor
+
+refactor (auth ngrx): actions, features, effects
+  * auth feature migrating to ngrx => created relevant actions groups, features and effects
+  * auth service => stripped of its methods. most of logic has been migrated to the effects
+
+refactor(table component)
+  * universal table component has been migrated to ngrx state management architecture
+  * table local state management (after update, delete, create) moved to ngrx via ngrx entity and adapter. all local methods have been removed
+  * added ui disabling based on state prop
+  * table reload refactored to store action dispatch
+  * added trackby function for rendering optimization 
+rename & code cleanup
+  * renamed admin service and deleted unused types & interfaces
+
+refactor(admin dashboard) to ngrx
+  * admin dashboard migration to ngrx state management. actions, features, effects have been implemented 
+
+refactor(admin dashboard) to ngrx 2
+  * UsersJWT_TableComponent & UsersTableComponent have been migrated to ngrx state management. 
+  * The components refactored to dumb ones by transferring to dispatch ngrx actions instead of implementing rxjs pipes
+  * The components refactored to use new universal ngrx oriented table component
+  * fix actions bindings
+  * root refactored to lazy load necessary ngrx features and effects
+
+refactor(admin dashboard) to ngrx user form
+  * UserEditFormComponent has been migrated to ngrx state management
+  * The component refactored to dumb one by transferring to dispatch ngrx actions instead of implementing rxjs pipes
+  * Implemented UI blocking during async actions execution
+UserEditFormComponent
+TODO:
+Enforce Encapsulation Pattern for core service. first of all for jwt service 

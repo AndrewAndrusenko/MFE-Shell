@@ -1,0 +1,11 @@
+@if (isLoading()) {
+  <div class="process-state">
+    <label >{{'Email confirmation..'}}</label>
+    <mat-progress-bar mode="query"></mat-progress-bar>
+  </div>
+}
+<br>
+<br>
+<button mat-raised-button class="common-action-button" routerLink="/register" >
+  Back to Log In page
+</button>
