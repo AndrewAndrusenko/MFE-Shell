@@ -1,7 +1,7 @@
 import { createFeature, createReducer, on } from "@ngrx/store";
 import { coreActions } from "./core.actions";
-import { IJWTPayload } from "@core/models/user.models";
 import { IServerError } from "@core/models/errors-model";
+import { IJWTPayload } from "@mfe/contracts";
 export interface ICoreState {
   userData:IJWTPayload | null,
   isLoading:boolean,

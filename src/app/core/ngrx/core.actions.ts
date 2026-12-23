@@ -1,6 +1,7 @@
 import { createActionGroup, emptyProps, props } from "@ngrx/store";
-import { IJWTPayload, IUser } from "@core/models/user.models";
+import { IUser } from "@core/models/user.models";
 import { IServerError } from "@core/models/errors-model";
+import { IJWTPayload } from "@mfe/contracts";
 
 export const coreActions = createActionGroup({
   source:'core',

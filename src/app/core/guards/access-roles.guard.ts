@@ -2,10 +2,10 @@ import { CanActivateFn, Router } from "@angular/router"
 import { inject } from "@angular/core"
 import { SnacksService } from "@shared/snacks.service"
 import { catchError, map, of, switchMap } from "rxjs"
-import { TAcRole } from "@core/models/user.models"
 import { Store } from "@ngrx/store"
 import { coreFeature } from "@core/ngrx/core.reducer"
 import { RoutesPaths } from "@core/models/routes.consts"
+import { TAcRole } from "@mfe/contracts"
 
 export const roleGuard = (role:TAcRole[]):CanActivateFn => {
   

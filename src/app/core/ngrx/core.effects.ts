@@ -5,12 +5,13 @@ import { catchError, EMPTY, exhaustMap, ignoreElements, map, merge, mergeMap, of
 import { inject } from "@angular/core";
 import { StorageService, StorageType } from "@core/services/storage.service";
 import { Router } from "@angular/router";
-import { IAuthData, IJWTPayload, IUser } from "@core/models/user.models";
+import { IAuthData, IUser } from "@core/models/user.models";
 import { UserCoreAPIService } from "@core/services/user-core-api.service";
 import { Store } from "@ngrx/store";
 import { coreFeature } from "./core.reducer";
 import { KeysIndexDB } from "@core/models/index-db-conffig";
 import { RoutesPaths } from "@core/models/routes.consts";
+import { IJWTPayload } from "@mfe/contracts";
 
 export const storageGetUserDataEffect = createEffect(
   (actions$ = inject(Actions), appStorage = inject(StorageService).storage(StorageType.IndexDB)) => 
