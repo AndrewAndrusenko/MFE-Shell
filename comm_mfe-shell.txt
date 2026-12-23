@@ -1,0 +1,47 @@
+22/12/26
+refactor(admin feat)
+  - admin feature has been removed since it will be extracted into separate mfe
+build(deps): migration to mfe native federation
+build(mfe): bootstrap app to native federation
+
+23/12/26
+refactor(routing) to mfe
+  * routing refactored implementing mfe lazy loading methods 
+refactor(feat app list): removed 
+  * removed as a part of migration to mfe and replaced with remote-rtq mfe
+
+refactor & build: node.js deps replaced with internal intrefaces
+build(deps): removed dependency to node.js mongodb driver in order to reduce bundle size and prevent build errors after migration to native federation. 
+refactor(mongodb intrefaces): intrefaces imported from the mongodb driver have been replaced with light internal replicas 
+
+refactor(user intrefaces => mfe/contracts)
+  * core user intrefaces (IJWTPayload, TAcRole) related to authentication state have been moved to a separate internal package @mfe/contracts. They will be shared between remotes   
+
+refactor(jwt token service): JwtHandlerService
+  * refreshTokenSub$ and _refreshToken method refactored to return actual result of refresh token request. In case of error they return false result
+  * refreshTokenAndWait$ - added new wrapper method to request token refresh and get observable to monitor the result
+
+refactor(errors handling):
+  * httpErrorsHandlerInterceptor refactor:
+    - interceptor refactored to use new token service method refreshTokenAndWait$, when token refresh is required
+    - refactor: authentication error forces logout effect call and reseting auth session state to null
+    - added condition to skip showing error message to UI based on new error model property - suppressMessage
+  * error intrefaces has been extended with suppressMessage flag prop. Property is being used for 511 error when token refresh is initiated without error message to UI
+
+refactor(UserCoreAPIService):
+  * core user intrefaces are being imported from shared package @mfe/contracts
+  * mongodb intrefaces refactored to internal ones
+  * added a new method to update user profile
+
+refactor(layout component):
+  * changed route link to a remote-rtq app
+  * add user menu item to update profile
+
+feat/refactor(auth session):
+  * introduced a new facade service shellAuthService which provides remotes with api to the global authentication session state
+  * the service is being provided via injection token which is distributed inside a new package @mfe/contracts
+  * the service exposes methods to request token refresh, logout user and get current user data state
+
+feat(notification - snacks)
+  * Shell owns notification feature. Remotes request notification via posting event via new event bus
+  * AppComponent hooks to a new global rxjs based event bus and translates to ui notification received from the remotes 
