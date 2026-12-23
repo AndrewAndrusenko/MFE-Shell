@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { MongoServerError, UpdateResult} from 'mongodb'
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ConfigService } from '../services/config.service';
-import { IAuthData, IJWTPayload, IUser } from '../models/user.models';
+import { IAuthData, IUser } from '../models/user.models';
 import { ILogOut } from '../../features/auth/models/auth.model';
 import { IServerError } from '@core/models/errors-model';
+import { MongoServerError, UpdateResult } from '@core/models/mongo-models';
+import { IJWTPayload } from '@mfe/contracts';
 @Injectable({
   providedIn: 'root'
 })
@@ -23,5 +24,8 @@ export class UserCoreAPIService {
   
   updateUser (user:IUser):Observable<UpdateResult|MongoServerError> {
     return this.http.post<UpdateResult>(this.configService.config?.REST_ENDPOINT+'users/update',user)
+  }
+  getUserData ():Observable<UpdateResult|MongoServerError> {
+    return this.http.get<UpdateResult>(this.configService.config?.REST_ENDPOINT+'users/userData')
   }
 }
