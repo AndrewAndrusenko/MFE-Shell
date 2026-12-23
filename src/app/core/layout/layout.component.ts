@@ -7,7 +7,8 @@ import { MatMenuModule} from '@angular/material/menu'
 import { Store } from '@ngrx/store';
 import { coreFeature } from '@core/ngrx/core.reducer';
 import { coreActions } from '@core/ngrx/core.actions';
-import { IJWTPayload } from '@core/models/user.models';
+import { IJWTPayload } from '@mfe/contracts';
+import { UserCoreAPIService } from '@core/services/user-core-api.service';
 @Component({
     selector: 'app-layout',
     imports: [RouterOutlet, RouterLink, MatIconModule, CommonModule, MatButtonModule, MatMenuModule],
@@ -20,7 +21,12 @@ export class LayoutComponent {
   public isLoading : Signal<boolean> = this.store.selectSignal(coreFeature.selectIsLoading);
   public userData : Signal<IJWTPayload|null> = this.store.selectSignal(coreFeature.selectUserData);
 
+  private api = inject(UserCoreAPIService)
   public logout() {
     this.store.dispatch(coreActions.logout())
+  }
+  updateUserData() {
+    //temp method to test refresh token error handler
+    this.api.getUserData().subscribe(data=>console.log('user updated',data ))
   }
 }

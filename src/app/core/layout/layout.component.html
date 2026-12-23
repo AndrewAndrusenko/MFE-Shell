@@ -6,7 +6,7 @@
     <button
       class="common-action-button cs-menu"
       mat-raised-button
-      routerLink="/apps"
+      routerLink="/rtq"
       [disabled]="!userData()?.userId || isLoading()"
     >
       <mat-icon fontIcon="apps"></mat-icon>
@@ -50,6 +50,11 @@
 
 <mat-menu #menu="matMenu">
   @if (userData()?.role === "admin") {
+    <!-- DELETE -->
+    <button mat-menu-item (click)="updateUserData()">
+      <mat-icon>update</mat-icon>
+      <span>Update Profile</span>
+    </button>
     <button mat-menu-item routerLink="/admin">
       <mat-icon>security</mat-icon>
       <span>Admin Panel</span>
