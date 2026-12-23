@@ -4,7 +4,6 @@ import { authActions } from "./auth.actions"
 import { catchError, exhaustMap, filter, map, of, tap } from "rxjs"
 import { AuthApiService } from "../data-access/auth-api.service"
 import { IUser } from "@core/models/user.models"
-import { InsertOneResult } from "mongodb"
 import { SnacksService } from "@shared/snacks.service"
 import { MESSAGES } from "../models/message-consts"
 import { coreActions } from "@core/ngrx/core.actions"
@@ -12,6 +11,7 @@ import { ConfigService } from "@core/services/config.service"
 import { AuthService } from "../data-access/auth.service"
 import { Router } from "@angular/router"
 import { RoutesPaths } from "@core/models/routes.consts"
+import {InsertOneResult} from '@core/models/mongo-models'
 const getSuccess_Time_Out = ():number => inject(ConfigService).config?.SUCCESS_TIME_OUT || 3000;
 export const signUpEffect = createEffect(
   (
@@ -25,7 +25,7 @@ export const signUpEffect = createEffect(
       exhaustMap((userData) =>
         authApiService.setUser ({...userData, role:'user', link: `${window.location.href}/confirm-email/`}).pipe(
           tap(() => snack.openSnack(MESSAGES.msgSentEmail,'Ok','success-snackBar',undefined, successTime * 3)),
-          map(res => authActions.signupSuccess(res as InsertOneResult<IUser>)),
+          map(res => authActions.signupSuccess(res as InsertOneResult)),
           catchError((err) => of(authActions.signupFailure(err)))
         )
       )

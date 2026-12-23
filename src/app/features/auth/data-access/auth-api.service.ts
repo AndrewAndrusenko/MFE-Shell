@@ -1,18 +1,18 @@
 import { HttpClient } from '@angular/common/http';
-import { InsertOneResult, MongoServerError} from 'mongodb'
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { IConfirmMail } from '../models/auth.model';
 import { ConfigService } from '../../../core/services/config.service';
 import { IUser } from '@core/models/user.models';
 import { IServerError } from '@core/models/errors-model';
+import { InsertOneResult, MongoServerError } from '@core/models/mongo-models';
 @Injectable({
   providedIn: 'root'
 })
 export class AuthApiService {
   private configService = inject(ConfigService)
   private http = inject(HttpClient);
-  setUser (user:Pick<IUser,'userId'|'email'|'password'|'role'> & {link:string}):Observable<InsertOneResult<IUser>|IServerError> {
+  setUser (user:Pick<IUser,'userId'|'email'|'password'|'role'> & {link:string}):Observable<InsertOneResult|IServerError> {
     return this.http.post<InsertOneResult>(this.configService.config?.REST_ENDPOINT+'users/signup',user)
   }
   resendEmailConfirmation (user: Pick<IUser,'_id'|'email'> & {link:string}):Observable<Pick<IUser,'_id'|'email'>|IServerError> {

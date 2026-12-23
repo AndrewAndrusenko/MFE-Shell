@@ -1,13 +1,13 @@
 import { IServerError } from "@core/models/errors-model";
 import { IUser } from "@core/models/user.models";
 import { createActionGroup, emptyProps, props } from "@ngrx/store";
-import { InsertOneResult } from "mongodb";
+import {InsertOneResult} from '@core/models/mongo-models'
 
 export const authActions = createActionGroup({
   'source': 'auth',
   'events': {
     'Signup':props<Pick<IUser,'userId'|'email'|'password'>>(),
-    'Signup Success':props<InsertOneResult<IUser>>(),
+    'Signup Success':props<InsertOneResult>(),
     'Signup Failure':props<IServerError>(),
 
     'Email Confimaiton Failure':props<IServerError>(),
