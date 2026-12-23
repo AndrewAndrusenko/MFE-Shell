@@ -6,12 +6,14 @@ import {
   HttpInterceptorFn,
   HttpHandlerFn,
 } from '@angular/common/http';
-import { catchError, Observable, switchMap, take, tap, throwError } from 'rxjs';
+import { catchError, Observable, switchMap, tap, throwError } from 'rxjs';
 import { Router } from '@angular/router';
 import { SnacksService } from '../../shared/snacks.service';
-import { Error_Code, errorsInfo, IServerError, SERVER_ERRORS } from '../models/errors-model';
+import { Error_Code, IServerError, SERVER_ERRORS } from '../models/errors-model';
 import { Location } from '@angular/common';
 import { JwtHandlerService } from '../services/jwt-handler.service';
+import { Store } from '@ngrx/store';
+import { coreActions } from '@core/ngrx/core.actions';
 
 export const httpErrorsHandlerInterceptor: HttpInterceptorFn = (
   req: HttpRequest<unknown>,
@@ -21,9 +23,13 @@ export const httpErrorsHandlerInterceptor: HttpInterceptorFn = (
   const snacksService = inject(SnacksService);
   const location = inject(Location);
   const jwtHandlerService = inject(JwtHandlerService);
+  const store = inject(Store)
 
   const showError = (code: Error_Code, error?: IServerError):Observable<never> => {
     let errorOptions = SERVER_ERRORS.get(code);
+    if (errorOptions?.suppressMessage === true) {
+      return throwError(() => error)
+    }
     return snacksService
       .openSnackObserve( (error?.errorResponse.message || errorOptions?.message ||'') ,  errorOptions?.buttonName || 'Ok',    'error-snackBar')
       .pipe(
@@ -35,6 +41,7 @@ export const httpErrorsHandlerInterceptor: HttpInterceptorFn = (
   const handleErrorCode = (error: IServerError): Observable<never> => {
     const errorCode = error?.errorResponse?.name as Error_Code;
     const errorData =  SERVER_ERRORS.get(errorCode)
+    errorCode === 'AUTHENTICATION_FAILED'? store.dispatch(coreActions.logout()) : null;
     if (errorData) {
       return showError(errorCode, error)
     } else {
@@ -52,9 +59,7 @@ export const httpErrorsHandlerInterceptor: HttpInterceptorFn = (
     catchError((response: HttpErrorResponse ) => {
       console.log('response',response )
       if (response.status === SERVER_ERRORS.get('JWT_EXPIRED')!.code) {
-        jwtHandlerService.refreshTokenSub.next(true);
-        return jwtHandlerService.refreshTokenReady.asObservable().pipe(
-          take(1),
+        return jwtHandlerService.refreshTokenAndWait$().pipe(
           switchMap((status) => status === true? next(req) : handleErrorCode(response.error)),
         );
       } else {

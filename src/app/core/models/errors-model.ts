@@ -16,6 +16,7 @@ export interface IErrorUI extends Error {
 }
 export interface IErrorHandler {
   code:number,
+  suppressMessage?:boolean,
   message:string,
   retryConnection:boolean,
   authErr?:boolean,
@@ -89,6 +90,7 @@ export const SERVER_ERRORS = new Map <Error_Code, IErrorHandler> ([
   }],
   ['JWT_EXPIRED', {
     code:511,
+    suppressMessage: true,
     message:'Token jwt is expired',
     retryConnection:true,
     authErr:true,
