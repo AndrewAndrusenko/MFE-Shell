@@ -5,11 +5,11 @@ import { provideState } from '@ngrx/store';
 import * as authEffects from './features/auth/ngrx/auth.effects'
 import { provideEffects } from '@ngrx/effects';
 import { emailConfirmFeature, emailResendFeature, passwordResetFeature, signUpFeature } from './features/auth/ngrx/auth.reducer';
-
+import {loadRemoteModule} from '@angular-architects/native-federation'
 export const appRoutes: Routes = [
   {
     path:'register',
-    loadChildren: ()=>import('./features/auth/auth.routes').then(m=>m.registerRoutes), //Lazy loading,
+    loadChildren: ()=>import('./features/auth/auth.routes').then(m=>m.registerRoutes),
     providers:[
       provideState(signUpFeature),
       provideState(emailResendFeature),
@@ -25,13 +25,13 @@ export const appRoutes: Routes = [
     children: [
       {
         canActivate:[roleGuard(['user','admin'])],
-        path:'apps',
-        loadComponent: ()=>import('./features/apps-list/apps-list.component.').then(m=>m.AppsListComponent) //Lazy loading
+        path:'rtq',
+        loadChildren: () => loadRemoteModule('remote-rtq','./routes').then(m => m.RTQRoutes)
       },
       {
         canActivate:[roleGuard(['admin'])],
         path:'admin',
-        loadChildren: ()=>import('./features/admin-dashboard/admin.routes').then(m=>m.adminRouter)
+        loadChildren: () => loadRemoteModule('remote-admin','./routes').then(m=>m.adminRouter)
       }
     ]
   },
