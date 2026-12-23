@@ -20,6 +20,8 @@ import { coreFeature } from '@core/ngrx/core.reducer';
 import { coreActions } from '@core/ngrx/core.actions';
 import { take, zip } from 'rxjs';
 import { production } from '../environments/environments';
+import { AUTH_SESSION} from '@mfe/contracts'
+import { shellAuthService } from '@core/services/shell-auth.service';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
@@ -54,6 +56,9 @@ export const appConfig: ApplicationConfig = {
       autoPause: true,
       trace: false,
       traceLimit: 75
-    })
+    }),
+    {
+      provide:AUTH_SESSION, useExisting: shellAuthService
+    }
   ],
 };
