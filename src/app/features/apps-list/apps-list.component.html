@@ -1,0 +1,20 @@
+<div class="apps">
+  <button
+    class="common-action-button app-item"
+    mat-raised-button
+    routerLink="/rtq"
+    [disabled]="!userData()?.userId || isLoading()"
+  >
+    <mat-icon fontIcon="stacked_line_chart "></mat-icon>
+    Real-Time Quotes
+  </button>
+  <button
+    class="common-action-button app-item"
+    mat-raised-button
+    routerLink="/admin"
+    [disabled]="userData()?.role !== 'admin' || isLoading()"
+  >
+    <mat-icon fontIcon="security"></mat-icon>
+    Admin panel
+  </button>
+</div>

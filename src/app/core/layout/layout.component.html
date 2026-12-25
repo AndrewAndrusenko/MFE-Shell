@@ -1,27 +1,15 @@
-<div class="header-admin">
-  <p class="header__app_name">Auth server angular ver {{ myVer }}</p>
-</div>
 <header class="header">
-  <div class="menu-panel">
-    <button
-      class="common-action-button cs-menu"
-      mat-raised-button
-      routerLink="/rtq"
-      [disabled]="!userData()?.userId || isLoading()"
-    >
-      <mat-icon fontIcon="apps"></mat-icon>
-      App list
-    </button>
-    <button
-      class="common-action-button cs-menu"
-      mat-raised-button
-      routerLink="/admin"
-      [disabled]="userData()?.role !== 'admin' || isLoading()"
-    >
-      <mat-icon fontIcon="security"></mat-icon>
-      Admin panel
-    </button>
-  </div>
+  <button
+    routerLink="/apps"
+    class="common-action-button home"
+    mat-raised-button
+    [disabled]="isLoading()"
+  >
+    <mat-icon fontIcon="apps">apps</mat-icon>
+  </button>
+  <p class="header__app_name">
+    Microfrontend Architecture - Native Federation - Angular {{ myVer }}
+  </p>
   <div class="header__logging_links">
     @if (userData()?.userId === "logout" || "") {
       <a routerLink="/register">LogIn/SignUp</a>
@@ -37,9 +25,7 @@
         <span class="header__logging_links_desktop">
           {{ userData()?.userId }}
         </span>
-        <span class="header__logging_links_mobile">
-          User
-        </span>
+        <span class="header__logging_links_mobile"> User </span>
         <mat-icon iconPositionEnd fontIcon="more_vert" prefix
           >more_vert</mat-icon
         >

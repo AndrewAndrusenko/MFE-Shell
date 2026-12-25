@@ -1,0 +1,16 @@
+@use '../../../styles/mixins/media.mixin.scss' as *;
+.apps {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px
+}
+.common-action-button {
+  &.app-item{
+    height: 150px;
+    & mat-icon {
+      font-size: 28px;
+      width: 28px;
+    }
+  }
+}
