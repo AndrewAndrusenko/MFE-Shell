@@ -31,7 +31,7 @@ export const appRoutes: Routes = [
       {
         canActivate:[roleGuard(['admin'])],
         path:'admin',
-        loadChildren: () => loadRemoteModule('remote-admin','./routes').then(m=>m.adminRouter)
+        loadChildren: () => loadRemoteModule('remote-admin','./routes').then(m=>m.appRoutes)
       }
     ]
   },
