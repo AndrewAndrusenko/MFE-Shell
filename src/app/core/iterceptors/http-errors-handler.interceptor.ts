@@ -57,7 +57,6 @@ export const httpErrorsHandlerInterceptor: HttpInterceptorFn = (
   };
   return next(req).pipe(
     catchError((response: HttpErrorResponse ) => {
-      console.log('response',response )
       if (response.status === SERVER_ERRORS.get('JWT_EXPIRED')!.code) {
         return jwtHandlerService.refreshTokenAndWait$().pipe(
           switchMap((status) => status === true? next(req) : handleErrorCode(response.error)),
