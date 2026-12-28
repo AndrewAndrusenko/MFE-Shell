@@ -1,0 +1,12 @@
+.wrap {
+  height: 100%;
+  width: 100%;
+  display:flex;
+  align-items: center;
+  flex-direction: column;
+  gap:12px;
+  padding-top: 40px;
+  & > p {
+    font-size: 20px;
+  }
+}
