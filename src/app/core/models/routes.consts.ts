@@ -1,5 +1,5 @@
 export const RoutesPaths = {
   LoginPage:'register',
-  MainPage: 'rtq',
+  MainPage: 'apps',
   AdminPage: 'admin',
 } as const;
