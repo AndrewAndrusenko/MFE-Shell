@@ -1,11 +1,16 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from '@core/guards/access-roles.guard';
+import { roleActivateGuard, roleMatchGuard } from '@core/guards/access-roles.guard';
 import { LayoutComponent } from '@core/layout/layout.component';
 import { provideState } from '@ngrx/store';
 import * as authEffects from './features/auth/ngrx/auth.effects'
 import { provideEffects } from '@ngrx/effects';
 import { emailConfirmFeature, emailResendFeature, passwordResetFeature, signUpFeature } from './features/auth/ngrx/auth.reducer';
 import {loadRemoteModule} from '@angular-architects/native-federation'
+import { RemoteFallbackComponent } from '@shared/components/remote-fallback/remote-fallback.component';
+
+const fallBackRoute: Routes = [
+  {path:'**', component: RemoteFallbackComponent}
+]
 export const appRoutes: Routes = [
   {
     path:'register',
@@ -21,22 +26,32 @@ export const appRoutes: Routes = [
   {
     path:'',
     component:LayoutComponent,
-    canActivate:[roleGuard(['user','admin'])],
     children: [
       {
-        canActivate:[roleGuard(['user','admin'])],
+        canActivate:[roleActivateGuard(['user','admin'])],
         path:'apps',
         loadComponent: () => import('./features/apps-list/apps-list.component').then(c => c.AppListComponent)
       },
       {
-        canActivate:[roleGuard(['user','admin'])],
+        canActivate:[roleActivateGuard(['user','admin'])],
         path:'rtq',
-        loadChildren: () => loadRemoteModule('remote-rtq','./routes').then(m => m.RTQRoutes)
+        loadChildren: () => loadRemoteModule({
+          remoteName: 'remote-rtq',
+          exposedModule: './routes',
+          fallback: {RTQRoutes:fallBackRoute}
+        }
+          
+        ).then(m => m.RTQRoutes)
       },
       {
-        canActivate:[roleGuard(['admin'])],
+        canMatch: [roleMatchGuard(['admin'])],
         path:'admin',
-        loadChildren: () => loadRemoteModule('remote-admin','./routes').then(m=>m.appRoutes)
+        loadChildren: () => loadRemoteModule({
+          remoteName: 'remote-admin', 
+          exposedModule:'./routes',
+          fallback:{appRoutes:fallBackRoute}
+        }
+      ).then(m=>m.appRoutes)
       }
     ]
   },
