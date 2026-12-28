@@ -45,3 +45,10 @@ feat/refactor(auth session):
 feat(notification - snacks)
   * Shell owns notification feature. Remotes request notification via posting event via new event bus
   * AppComponent hooks to a new global rxjs based event bus and translates to ui notification received from the remotes 
+
+25/12/26
+feat(admin-remote mfe)
+  * admin remote mfe has been plugged in
+
+refactor(http interceptor with credentials):
+  * interceptor has been refactored to attach credentials only for api requests
