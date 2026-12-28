@@ -4,7 +4,7 @@ import { coreActions } from "./core.actions";
 import { catchError, EMPTY, exhaustMap, ignoreElements, map, merge, mergeMap, of, switchMap, tap } from "rxjs";
 import { inject } from "@angular/core";
 import { StorageService, StorageType } from "@core/services/storage.service";
-import { Router } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { IAuthData, IUser } from "@core/models/user.models";
 import { UserCoreAPIService } from "@core/services/user-core-api.service";
 import { Store } from "@ngrx/store";
@@ -37,8 +37,14 @@ export const loginEffect = createEffect(
     ),
     {functional:true}
 )
+
 export const loginSuccessEffect = createEffect(
-  (actions$ = inject(Actions), router = inject(Router), appStorage = inject(StorageService).storage(StorageType.IndexDB)) =>
+  (
+    actions$ = inject(Actions), 
+    router = inject(Router), 
+    route = inject(ActivatedRoute), 
+    appStorage = inject(StorageService).storage(StorageType.IndexDB)
+  ) =>
     actions$.pipe(
       ofType(coreActions.loginSuccess),
       mergeMap(userData =>
@@ -50,7 +56,11 @@ export const loginSuccessEffect = createEffect(
           )
         )
       ),
-      tap(userData => router.navigate([RoutesPaths.MainPage]))
+      tap(() => {
+        const rawUrl = route.snapshot.queryParamMap.get('returnUrl')
+        const safeUrl = rawUrl && rawUrl.startsWith('/') && !rawUrl.startsWith('//')?  rawUrl : '/' + RoutesPaths.MainPage
+        router.navigateByUrl(safeUrl)
+      })
     ),
     {functional:true, dispatch:false}
 )

@@ -52,3 +52,23 @@ feat(admin-remote mfe)
 
 refactor(http interceptor with credentials):
   * interceptor has been refactored to attach credentials only for api requests
+
+28/12/26
+feat(safe back util function)
+  * safe util function to land a user to the previous page if it exists in case of remote unavailable or the user don't have an access
+feat(remote unavailable)
+  * add new fallback component in case if remote is temporary unavailable
+refactor(route guards):
+  * introduced canMatchFn guard to protect admin route and prevent loading admin chunks when there is no enough access rights
+  * refactored code base. canMatchFn and canActivateFn guards relys on the signle root guard roleGuard. Guard logic is the same except constructing returnUrl when user logged in successfully
+  * new feature: guards safely prepare returnUrl to be navigated to when user have access to the system
+  * add new safe go back function from the utils when user don't have required role to access the route
+
+refactor(routes)
+  * add fallback component for the remotes in case they are unavailable
+  * protect admin route with canMatchFn guard
+  * update guard names
+  * remove unnecessary guard for the layout component
+
+feature(login success effect):
+  * add feature to navigate user to the returnUrl param safely when logged in
