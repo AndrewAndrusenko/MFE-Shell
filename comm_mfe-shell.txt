@@ -72,3 +72,10 @@ refactor(routes)
 
 feature(login success effect):
   * add feature to navigate user to the returnUrl param safely when logged in
+
+29/12/26
+build(deps && scripts && mfe config)
+  * remove unused dependencies such as xlxs and zone
+  * update build scripts according to the new folder structure
+  * update federation manifest with actual routes to the remotes on the prod
+  * exclude angular compilier from the native federation build chunks
